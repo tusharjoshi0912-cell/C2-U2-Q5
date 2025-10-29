@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Method: Ranking Methods in Psychology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Using Inter for body and Lora for headings -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <style>
+        /* Animation CSS - Faster Duration */
+        .fade-element {
+          opacity: 0;
+          transform: translateY(20px); 
+          transition: opacity 0.3s ease-out, transform 0.3s ease-out; 
+          will-change: opacity, transform; 
+        }
+        .fade-element.visible {
+          opacity: 1;
+          transform: translateY(0); 
+        }
+        /* END Animation CSS */
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FBF8F3; /* Very light, warm beige/ivory */
+            color: #5D5043; /* Soft, dark brown text */
+            overflow-x: hidden; 
+        }
+        .font-serif {
+            font-family: 'Lora', serif;
+        }
+        
+        /* --- NEW Gold/Brown Color Palette --- */
+        :root {
+            --bg-main: #FBF8F3;
+            --text-main: #5D5043;
+            --primary: #B08968; /* Warm Gold/Brown */
+            --secondary: #D4A977; /* Lighter Gold/Beige */
+            --accent: #E1B88A; /* Soft Beige/Tan */
+            --muted: #A19283; /* Greyish Brown */
+            --light-bg: #F8F4EF; /* Lightest warm beige */
+            --white-ish: #FDFBF5; 
+            --warning-bg: #FDF2F2; /* Soft Pink/Peach for Warnings */
+            --warning-border: #E5A0A0; /* Soft Rose/Peach border */
+        }
+
+        .text-primary { color: var(--primary); }
+        .bg-primary { background-color: var(--primary); }
+        .border-primary { border-color: var(--primary); }
+
+        .text-secondary { color: var(--secondary); }
+        .bg-secondary { background-color: var(--secondary); }
+        .border-secondary { border-color: var(--secondary); }
+        
+        .text-accent { color: var(--accent); }
+        .bg-accent { background-color: var(--accent); }
+        .border-accent { border-color: var(--accent); }
+
+        .text-muted { color: var(--muted); }
+        .bg-muted { background-color: var(--muted); }
+        .border-muted { border-color: var(--muted); }
+
+        .bg-light { background-color: var(--light-bg); }
+        .text-white-ish { color: var(--white-ish); }
+        .bg-warning { background-color: var(--warning-bg); }
+        .border-warning { border-color: var(--warning-border); }
+        
+        /* Define strong tag styles */
+        strong {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        .text-muted strong {
+             color: var(--primary); /* Keep emphasis color */
+        }
+        .text-warning-border, .bg-warning strong {
+            color: #B08968; /* Use primary color for emphasis in warning */
+        }
+        .bg-warning .text-muted {
+             color: #718096; /* Use a cool grey for muted text in warnings */
+        }
+
+
+        /* Gradient Text: Gold to Beige */
+        .gradient-text {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .blob {
+            position: absolute; border-radius: 50%;
+            filter: blur(100px); opacity: 0.15; z-index: -1;
+        }
+        /* --- END Color CSS --- */
+
+        /* --- CSS for Interactive Ranking Scale --- */
+         .ranking-container {
+             background-color: var(--light-bg);
+             padding: 1.5rem; border-radius: 0.75rem; 
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+             margin-top: 2rem; 
+             height: 100%; /* Make containers equal height in grid */
+             touch-action: none; /* Disable default touch actions like scrolling on the list */
+         }
+         .draggable-list {
+             list-style: none;
+             padding: 0;
+             margin: 0;
+         }
+         .draggable-item {
+             display: flex;
+             align-items: center;
+             padding: 0.75rem 1rem; /* py-3 px-4 */
+             margin: 0.5rem 0; /* my-2 */
+             background-color: var(--white-ish);
+             border: 1px solid var(--light-bg);
+             border-radius: 0.375rem; /* rounded-md */
+             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+             cursor: grab;
+             transition: background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+         }
+         .draggable-item:hover {
+             background-color: #fff;
+             box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+         }
+         .draggable-item.dragging {
+             opacity: 0.5;
+             background-color: var(--accent); /* Show accent color when dragging */
+             color: var(--white-ish);
+             cursor: grabbing;
+         }
+         .draggable-item .rank-number {
+             font-weight: 700; /* font-bold */
+             font-size: 1.125rem; /* text-lg */
+             color: var(--primary);
+             margin-right: 1rem; /* mr-4 */
+             width: 2rem; /* Fixed width for alignment */
+             text-align: center;
+         }
+         .draggable-item .rank-label {
+             font-weight: 600; /* font-semibold */
+             color: var(--text-main);
+         }
+         /* --- END Ranking CSS --- */
+
+         /* --- CSS for Paired Comparison Scale --- */
+         .paired-comparison-container {
+             background-color: var(--light-bg);
+             padding: 1.5rem; border-radius: 0.5rem; 
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+             margin-top: 2rem; 
+             height: 100%; /* Make containers equal height in grid */
+         }
+         .comparison-pair {
+             display: flex;
+             justify-content: space-between;
+             align-items: center;
+             padding: 0.5rem 0; /* Tighter padding */
+             border-bottom: 1px solid rgba(176, 137, 104, 0.3); /* Primary color border */
+         }
+         .comparison-pair:last-child { border-bottom: none; }
+         .stimulus-label {
+             font-weight: 600;
+             text-align: center;
+             padding: 0.25rem;
+             flex: 1; 
+             display: flex; 
+             align-items: center; 
+             justify-content: center; 
+             gap: 0.5rem; 
+             font-size: 0.875rem; /* text-sm */
+         }
+         .vs-divider {
+             color: var(--muted);
+             font-style: italic;
+             padding: 0 0.5rem; /* Tighter padding */
+         }
+         .stimulus-option input[type="radio"] {
+             appearance: none; 
+             width: 18px; height: 18px; 
+             border: 2px solid var(--primary); 
+             border-radius: 50%; cursor: pointer;
+             transition: background-color 0.18s ease-out, box-shadow 0.18s ease-out;
+             position: relative; margin-right: 0.5rem; 
+             vertical-align: middle; 
+         }
+         .stimulus-option input[type="radio"]::before {
+             content: ''; display: block; width: 10px; height: 10px;
+             border-radius: 50%; background-color: var(--secondary); 
+             position: absolute; top: 50%; left: 50%;
+             transform: translate(-50%, -50%) scale(0); 
+             transition: transform 0.18s ease-out;
+         }
+         .stimulus-option input[type="radio"]:checked {
+             border-color: var(--secondary); 
+             background-color: var(--white-ish); 
+             box-shadow: 0 0 0 3px rgba(212, 169, 119, 0.3); 
+         }
+         .stimulus-option input[type="radio"]:checked::before { transform: translate(-50%, -50%) scale(1); }
+         .stimulus-option input[type="radio"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+         .stimulus-option label { cursor: pointer; vertical-align: middle; font-size: 0.875rem; }
+         /* --- END Paired Comparison CSS --- */
+
+
+         /* --- CSS for Results Panel --- */
+        #ranking-results-panel {
+            margin-top: 1.5rem; padding: 1.5rem; background-color: #FFFFFF; 
+            border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); 
+            border-top: 4px solid var(--accent); 
+            opacity: 0; transform: translateY(20px); 
+            visibility: hidden; overflow: hidden; pointer-events: none;
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out, visibility 0s 0.4s; 
+            will-change: opacity, transform;
+        }
+        #ranking-results-panel.visible { 
+            opacity: 1; transform: translateY(0); 
+            visibility: visible; pointer-events: auto; 
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out, visibility 0s 0s; 
+        }
+         /* Basic table styling */
+         .results-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.875rem; }
+         .results-table th, .results-table td { border: 1px solid var(--light-bg); padding: 0.5rem; text-align: center; }
+         .results-table th { background-color: var(--light-bg); font-weight: 600; color: var(--primary); }
+         .results-table tbody tr:nth-child(odd) { background-color: var(--bg-main); }
+        
+         /* Button styling */
+         .results-button {
+             display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem; 
+             background-color: var(--primary); 
+             color: var(--white-ish); font-weight: 600; border-radius: 0.375rem; 
+             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); 
+             cursor: pointer; transition: background-color 0.2s ease, transform 0.12s ease; 
+         }
+         .results-button:hover { background-color: var(--secondary); }
+         .results-button:active { transform: scale(0.97); } 
+         /* --- END Results CSS --- */
+    </style>
+</head>
+<body class="relative"> 
+    <!-- Background Gradient Blobs -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-[-1]">
+        <div class="blob" style="background-color: var(--secondary); width: 500px; height: 500px; top: -10%; left: -15%;"></div>
+        <div class="blob" style="background-color: var(--accent); width: 600px; height: 600px; top: 20%; right: -20%;"></div>
+        <div class="blob" style="background-color: var(--primary); width: 700px; height: 700px; top: 50%; left: -25%;"></div>
+        <div class="blob" style="background-color: var(--secondary); width: 550px; height: 550px; top: 80%; right: -10%;"></div>
+    </div>
+
+    <main class="w-full px-4 py-16 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-4xl mx-auto"> 
+
+            <!-- Question Block -->
+            <section class="mb-20 md:mb-24 fade-element"> 
+                <div class="bg-primary rounded-lg shadow-xl p-8 md:p-10 text-white-ish relative overflow-hidden">
+                     <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff30_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    <h2 class="text-3xl md:text-4xl font-bold mb-6 font-serif relative z-10">Question:</h2>
+                    <div class="space-y-4 font-serif text-lg italic relative z-10">
+                        <p>5. Analyze various Ranking Methods used in psychological measurement.</p>
+                        <ul class="list-outside list-disc pl-6 space-y-2">
+                            <li>a) Differentiate between simple ranking and comparative ranking.</li>
+                            <li>b) Explain how ranking can be used to measure preferences and attitudes.</li>
+                            <li>c) Discuss problems such as order effects and respondent fatigue.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Title Section -->
+            <header class="mb-20 md:mb-24 text-center fade-element" style="transition-delay: 0.1s;"> 
+                <h1 class="text-4xl md:text-6xl font-black gradient-text uppercase tracking-wider font-serif">Analysis of Ranking Methods</h1>
+                <p class="text-xl text-secondary mt-4 font-serif italic">Measuring Preferences by Comparison</p>
+            </header>
+
+             <!-- Introduction -->
+             <section id="ranking-intro" class="mt-20 md:mt-24 mb-16 md:mb-20 fade-element" style="transition-delay: 0.2s;">
+                 <div class="text-center">
+                     <h2 class="text-3xl font-bold text-primary mb-4 font-serif"><span class="text-4xl mr-2">📊</span>What Are Ranking Methods?</h2>
+                     <p class="text-lg leading-relaxed max-w-3xl mx-auto">
+                        In psychological and social research, measuring abstract concepts like attitudes, preferences, and values is a fundamental challenge. These attributes are "unmeasurable" and hidden from direct observation, existing only as latent constructs within an individual's mind. Ranking methods are a core component of <strong class="font-semibold text-muted">comparative scaling</strong>, a set of techniques designed specifically to quantify these subjective judgments.
+                        <br/><br/>
+                        Unlike non-comparative rating scales (like a Likert scale), where items are assessed independently against an internal, abstract standard (e.g., rating a product 7/10), ranking methods force respondents to <strong class="font-semibold text-primary">make direct comparisons between items</strong>. This process is often more psychologically intuitive. Human perception is fundamentally relative; we are far better at judging differences (e.g., "A is heavier than B") than we are at assessing absolute magnitudes (e.g., "A weighs 5 kilograms"). Ranking leverages this natural human ability.
+                     </p>
+                 </div>
+             </section>
+            
+             <!-- Smooth Gradient Divider -->
+             <div class="my-20 md:my-24 fade-element" style="transition-delay: 0.3s;"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#E1B88A]/30 to-transparent blur-sm"></div> 
+             </div>
+
+             <!-- Section a) Simple vs. Paired -->
+             <section id="ranking-types" class="mb-20 md:mb-24 space-y-12 relative fade-element" style="transition-delay: 0.4s;">
+                  <h2 class="text-3xl font-bold gradient-text mb-10 font-serif text-center">a) Simple Ranking vs. Paired Comparison <span class="text-4xl ml-2">🆚</span></h2>
+                  <p class="text-center text-lg italic text-muted -mt-8">Ranking is comparative, but the <strong class="font-semibold text-primary">way</strong> we rank creates different results.</p>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                       <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                           <span class="absolute -top-4 -left-4 text-5xl opacity-20">🥇</span>
+                           <h3 class="font-bold text-lg text-primary mb-3">Simple Rank Order (Direct Ranking)</h3>
+                           <p class="text-sm leading-relaxed mb-3">This is the most straightforward method. A respondent is presented with a full list of <strong class="font-semibold text-primary">all</strong> objects, or stimuli, at once and is asked to arrange them in order of preference (e.g., from 1st to 10th). This is an ordinal task.</p>
+                            <p class="text-xs font-semibold mb-1 text-muted">Example (4 Drinks):</p>
+                             <ul class="list-disc list-outside pl-4 space-y-1 text-xs mb-3 text-gray-700">
+                                 <li>You are shown: Coke, Pepsi, Sprite, Limca.</li>
+                                 <li>Respondent 1 ranks: 1. Pepsi, 2. Coke, 3. Sprite, 4. Limca.</li>
+                                 <li>Respondent 2 ranks: 1. Coke, 2. Pepsi, 3. Limca, 4. Sprite.</li>
+                                 <li>A researcher can sum the ranks (Borda Count): Coke (2+1=3), Pepsi (1+2=3).</li>
+                            </ul>
+                           <p class="text-sm font-semibold text-secondary">Limitation: Purely Ordinal Data</p>
+                           <p class="text-xs leading-relaxed">This result only shows the order of preference, not the magnitude. It assumes the "distance" in preference between Rank 1 and 2 is the same as between Rank 3 and 4, which is almost certainly false. The respondent's first choice might be passionately preferred, while the last two are virtually indistinguishable. This "equal interval" fallacy means one cannot meaningfully average the ranks.</p>
+                       </div>
+
+                       <div class="bg-light p-8 rounded-lg shadow-md relative fade-element">
+                           <span class="absolute -top-4 right-4 text-5xl opacity-20">⚖️</span>
+                           <h3 class="font-bold text-lg text-primary mb-3">Paired Comparison (Indirect Ranking)</h3>
+                           <p class="text-sm leading-relaxed mb-3">This method, associated with Thurstone, is also comparative but procedurally very different. Instead of seeing all items, the respondent is shown only <strong class="font-semibold text-primary">two</strong> items at a time and must choose one.</p>
+                            <p class="text-xs font-semibold mb-1 text-muted">Example (4 Drinks):</p>
+                             <p class="text-xs mb-3 text-gray-700">A respondent sees 6 unique pairs: (Coke vs. Pepsi?), (Coke vs. Sprite?), (Coke vs. Limca?), (Pepsi vs. Sprite?), (Pepsi vs. Limca?), (Sprite vs. Limca?).</p>
+                           <p class="text-sm font-semibold text-accent">Advantage: Interval-Level Data</p>
+                           <p class="text-xs leading-relaxed">The rank is derived from the <strong class="font-semibold text-primary">proportion of "wins."</strong> If 100 people vote, the data might show Pepsi (85 wins) vs. Coke (15 wins), but Sprite (55 wins) vs. Limca (45 wins). This reveals the preference for Pepsi over Coke is stronger than for Sprite over Limca. By converting these win proportions into z-scores (Thurstone's Law), this method can produce true <strong class="font-semibold text-primary">interval-level data</strong>, showing <strong class="font-semibold text-primary">how much more</strong> an item is preferred.</p>
+                       </div>
+                  </div>
+             </section>
+
+             <!-- Smooth Gradient Divider -->
+             <div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#E1B88A]/30 to-transparent blur-sm"></div> 
+             </div>
+
+             <!-- Section b) How Ranking Measures -->
+            <section id="ranking-measures" class="mb-20 md:mb-24 space-y-12 relative fade-element">
+                 <h2 class="text-3xl font-bold gradient-text mb-10 font-serif text-center">b) How Ranking Measures Preferences & Attitudes <span class="text-4xl ml-2">🎯</span></h2>
+
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -top-4 right-4 text-5xl opacity-10">💡</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">1. Forces Trade-Offs & Reveals True Priorities</h3>
+                     <p class="text-sm leading-relaxed">
+                        A major flaw of rating scales (e.g., "Rate importance 1-5") is that respondents can rate everything as "highly important." This is known as acquiescence bias or the "everything is important" problem, and it provides no actionable data for prioritization.
+                     </p>
+                     <p class="text-xs leading-relaxed mt-2 text-muted"><strong class="font-semibold">Example:</strong> A website asks users to rate the importance of: Free Shipping, Guest Checkout, and Wishlist. A user might rate all three as "5 - Very Important." This tells the design team nothing about what to build first. A ranking task forces the user to decide: <strong class="font-semibold text-primary">1. Free Shipping, 2. Guest Checkout, 3. Wishlist</strong>. This provides a clear, actionable priority list. It reveals the opportunity cost of their preference; they are explicitly stating they would rather have Free Shipping than Guest Checkout.</p>
+                 </div>
+                 
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -top-4 left-4 text-5xl opacity-10">🧠</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">2. Aligns with Natural Human Judgment</h3>
+                     <p class="text-sm leading-relaxed">
+                        The judgment "A is better than B" (a relative judgment) is a more basic and fundamental cognitive task than assigning an absolute value like "A is a 4 out of 5" (an absolute judgment). A rating scale assumes the user has a stable, internal "ruler" and knows what a "4" means. Ranking makes no such assumption; it builds the ruler from scratch using only a series of simple "A > B" judgments. This aligns with psychophysics, as humans are better at detecting differences than assessing absolute magnitudes.
+                     </p>
+                 </div>
+                 
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -bottom-4 right-4 text-5xl opacity-10">📈</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">3. Reduces Rater-Specific Bias & Increases Reliability</h3>
+                     <p class="text-sm leading-relaxed">
+                        In expert-judgment scenarios (like grading essays or job interviews), ranking can "cancel out" the personal, internal standards of the raters, which increases <strong class="font-semibold text-primary">inter-rater reliability</strong>.
+                     </p>
+                      <p class="text-xs leading-relaxed mt-2 text-muted"><strong class="font-semibold">Example:</strong> A "Severe" grader gives two essays a 65% and 68%. A "Lenient" grader gives the same essays an 85% and 88%. Their absolute scores (ratings) are completely different and unreliable ("noise"). However, <strong class="font-semibold">both</strong> graders agreed on the relative order: the second essay was better ("signal"). Ranking captures this reliable "signal" by ignoring their personal severity/leniency "noise."</p>
+                 </div>
+                 
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -bottom-4 left-4 text-5xl opacity-10 transform -rotate-12">➡️</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">4. Transforms Qualitative Choices into Quantitative Data</h3>
+                     <p class="text-sm leading-relaxed">
+                        This is the ultimate purpose. Ranking takes abstract, qualitative concepts (brand loyalty, employee morale) and creates a numerical scale (a rank order, a Borda count, or a "Win Rate"). This allows subjective data to be statistically analyzed, used to compare groups (e.g., "Do older vs. younger users rank 'Privacy' differently?"), or build predictive models.
+                     </p>
+                 </div>
+                 
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -top-4 right-4 text-5xl opacity-10">🧩</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">5. Input for Advanced Statistical Models</h3>
+                     <p class="text-sm leading-relaxed">
+                        In fields like marketing and behavioral economics, ranking data is the crucial input for advanced models like <strong class="font-semibold text-primary">Conjoint Analysis</strong>. These models deconstruct a person's choices to figure out the "hidden" importance (or "utility") they place on each individual attribute.
+                     </p>
+                      <p class="text-xs leading-relaxed mt-2 text-muted"><strong class="font-semibold">Example:</strong> A user ranks 10 different phone concepts (each with a different camera, battery, and price). The model analyzes these rankings and can statistically report: "This user's choice is driven 50% by Battery, 30% by Price, and 20% by Camera." This is a level of insight far beyond what a simple rating scale could provide.</p>
+                 </div>
+
+                 <div class="bg-white p-8 rounded-lg shadow-lg relative border-l-4 border-primary fade-element">
+                      <span class="absolute -bottom-4 left-4 text-5xl opacity-10">🗺️</span>
+                     <h3 class="text-xl font-bold text-primary mb-3 font-serif">6. Uncovers Deeper Attitude Structures</h3>
+                     <p class="text-sm leading-relaxed">
+                        Ranking isn't just for products; it can measure deep-seated psychological constructs. The final hierarchy itself reveals the structure of a person's values or attitudes.
+                     </p>
+                      <p class="text-xs leading-relaxed mt-2 text-muted"><strong class="font-semibold">Example (Social Psychology):</strong> A researcher asks participants to rank abstract concepts: <strong class="font-semibold text-primary">"Freedom," "Security," "Equality," "Tradition."</strong> A person who consistently ranks 'Freedom' > 'Equality' > 'Security' > 'Tradition' reveals a core part of their political and personal value system. This ranking is a rich data point that says more than just rating each concept "important" on its own.</p>
+                 </div>
+
+            </section>
+
+             <!-- Smooth Gradient Divider -->
+             <div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#E1B88A]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Interactive Scale Section -->
+            <section id="ranking-interactive-example" class="mb-20 md:mb-24 fade-element">
+                 <div class="text-center mb-10">
+                     <h2 class="text-3xl font-bold gradient-text mb-2 font-serif">Try It Out: Ranking Methods <span class="text-4xl ml-2">📱</span></h2>
+                    <p class="text-lg text-muted mt-1 italic">Imagine you are ranking smartphone features by personal preference.</p>
+                 </div>
+
+                 <!-- Side-by-side Grid -->
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                     
+                     <!-- Left Column: Simple Ranking -->
+                     <div class="ranking-container fade-element">
+                         <h3 class="text-xl font-bold text-primary mb-2 font-serif text-center">Method 1: Simple Rank Order</h3>
+                         <p class="text-sm text-muted text-center mb-4">Drag and drop to arrange them from most (1) to least important (5).</p>
+                         <ul id="draggable-list" class="draggable-list">
+                             <li class="draggable-item" draggable="true" data-label="Camera Quality">
+                                 <span class="rank-number">1</span>
+                                 <span class="rank-label">📷 Camera Quality</span>
+                             </li>
+                             <li class="draggable-item" draggable="true" data-label="Battery Life">
+                                 <span class="rank-number">2</span>
+                                 <span class="rank-label">🔋 Battery Life</span>
+                             </li>
+                             <li class="draggable-item" draggable="true" data-label="Display">
+                                 <span class="rank-number">3</span>
+                                 <span class="rank-label">📱 Display</span>
+                             </li>
+                             <li class="draggable-item" draggable="true" data-label="Performance Speed">
+                                 <span class="rank-number">4</span>
+                                 <span class="rank-label">⚡ Performance Speed</span>
+                             </li>
+                             <li class="draggable-item" draggable="true" data-label="Design">
+                                 <span class="rank-number">5</span>
+                                 <span class="rank-label">🎨 Design</span>
+                             </li>
+                         </ul>
+                     </div>
+
+                     <!-- Right Column: Paired Comparison -->
+                     <div class="paired-comparison-container fade-element">
+                         <h3 class="text-xl font-bold text-primary mb-2 font-serif text-center">Method 2: Paired Comparison</h3>
+                         <p class="text-sm text-muted text-center mb-4">For each pair, select the one you prefer.</p>
+                         <form id="pc-form">
+                             <div class="space-y-2">
+                                <div class="comparison-pair">
+                                     <span class="stimulus-label text-sm">📷 Camera</span>
+                                     <div class="stimulus-options flex justify-center space-x-2">
+                                         <span class="stimulus-option"><input type="radio" id="pair1_a" name="pair1" value="Camera"><label for="pair1_a"></label></span>
+                                         <span class="vs-divider text-sm">vs</span>
+                                         <span class="stimulus-option"><input type="radio" id="pair1_b" name="pair1" value="Battery"><label for="pair1_b"></label></span>
+                                     </div>
+                                     <span class="stimulus-label text-sm">🔋 Battery</span>
+                                 </div>
+                                 <div class="comparison-pair">
+                                      <span class="stimulus-label text-sm">📷 Camera</span>
+                                      <div class="stimulus-options flex justify-center space-x-2">
+                                          <span class="stimulus-option"><input type="radio" id="pair2_a" name="pair2" value="Camera"><label for="pair2_a"></label></span>
+                                          <span class="vs-divider text-sm">vs</span>
+                                          <span class="stimulus-option"><input type="radio" id="pair2_c" name="pair2" value="Display"><label for="pair2_c"></label></span>
+                                      </div>
+                                      <span class="stimulus-label text-sm">📱 Display</span>
+                                 </div>
+                                  <div class="comparison-pair">
+                                      <span class="stimulus-label text-sm">📷 Camera</span>
+                                      <div class="stimulus-options flex justify-center space-x-2">
+                                          <span class="stimulus-option"><input type="radio" id="pair3_a" name="pair3" value="Camera"><label for="pair3_a"></label></span>
+                                          <span class="vs-divider text-sm">vs</span>
+                                          <span class="stimulus-option"><input type="radio" id="pair3_d" name="pair3" value="Speed"><label for="pair3_d"></label></span>
+                                      </div>
+                                      <span class="stimulus-label text-sm">⚡ Speed</span>
+                                 </div>
+                                 <div class="comparison-pair">
+                                      <span class="stimulus-label text-sm">🔋 Battery</span>
+                                      <div class="stimulus-options flex justify-center space-x-2">
+                                          <span class="stimulus-option"><input type="radio" id="pair4_b" name="pair4" value="Battery"><label for="pair4_b"></label></span>
+                                          <span class="vs-divider text-sm">vs</span>
+                                          <span class="stimulus-option"><input type="radio" id="pair4_c" name="pair4" value="Display"><label for="pair4_c"></label></span>
+                                      </div>
+                                      <span class="stimulus-label text-sm">📱 Display</span>
+                                 </div>
+                                 <div class="comparison-pair">
+                                      <span class="stimulus-label text-sm">🔋 Battery</span>
+                                      <div class="stimulus-options flex justify-center space-x-2">
+                                          <span class="stimulus-option"><input type="radio" id="pair5_b" name="pair5" value="Battery"><label for="pair5_b"></label></span>
+                                          <span class="vs-divider text-sm">vs</span>
+                                          <span class="stimulus-option"><input type="radio" id="pair5_d" name="pair5" value="Speed"><label for="pair5_d"></label></span>
+                                      </div>
+                                      <span class="stimulus-label text-sm">⚡ Speed</span>
+                                 </div>
+                                 <div class="comparison-pair">
+                                      <span class="stimulus-label text-sm">📱 Display</span>
+                                      <div class="stimulus-options flex justify-center space-x-2">
+                                          <span class="stimulus-option"><input type="radio" id="pair6_c" name="pair6" value="Display"><label for="pair6_c"></label></span>
+                                          <span class="vs-divider text-sm">vs</span>
+                                          <span class="stimulus-option"><input type="radio" id="pair6_d" name="pair6" value="Speed"><label for="pair6_d"></label></span>
+                                      </div>
+                                      <span class="stimulus-label text-sm">⚡ Speed</span>
+                                 </div>
+                                 <!-- Simplified set, removed 'Design' to keep pairs manageable for a demo -->
+                             </div>
+                         </form>
+                     </div>
+                 </div>
+
+                 <!-- Single Results Button -->
+                 <div class="text-center">
+                     <button id="ranking-results-button" class="results-button">Show Results</button>
+                     <p id="pc-error" class="text-warning-border text-sm mt-2 hidden">Please complete all 6 paired comparisons to see the results.</p> 
+                 </div>
+
+                 <!-- Single Results Panel -->
+                 <div id="ranking-results-panel" class="fade-element">
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                         
+                         <!-- Left Column: Ranking Results -->
+                         <div>
+                             <h3 class="text-xl font-bold text-center mb-4 font-serif text-primary">Simple Ranking Results</h3>
+                             <div class="overflow-x-auto">
+                                 <table id="ranking-results-table" class="results-table">
+                                      <thead>
+                                          <tr><th>Rank</th><th>Feature</th></tr>
+                                      </thead>
+                                      <tbody></tbody>
+                                 </table>
+                             </div>
+                             <p id="ranking-interpretation" class="text-sm italic text-muted text-center my-4"></p>
+                         </div>
+                         
+                         <!-- Right Column: Paired Comparison Results -->
+                         <div>
+                             <h3 class="text-xl font-bold text-center mb-4 font-serif text-primary">Paired Comparison Results</h3>
+                             <div class="overflow-x-auto">
+                                 <table id="pc-results-table" class="results-table">
+                                      <thead>
+                                          <tr><th>Rank</th><th>Feature</th><th>Wins</th><th>Win Rate</th></tr>
+                                      </thead>
+                                      <tbody></tbody>
+                                 </table>
+                             </div>
+                             <p id="pc-interpretation" class="text-sm italic text-muted text-center my-4"></p>
+                         </div>
+
+                     </div>
+                     
+                     <!-- Shared Disclaimer -->
+                     <p class="text-xs text-center text-gray-500 italic mt-6">
+                        Disclaimer: The interactive demonstration is for educational purposes only and does not represent actual psychological data.
+                    </p>
+                 </div>
+            </section>
+            
+             <!-- Smooth Gradient Divider -->
+             <div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#E1B88A]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Section c) Limitations -->
+            <section id="ranking-limitations" class="mb-20 md:mb-24 fade-element"> 
+                <div class="text-center mb-16">
+                     <h2 class="text-3xl font-bold gradient-text mb-2 font-serif">c) Problems & Limitations <span class="text-4xl ml-2">⚠️</span></h2>
+                    <p class="text-lg text-muted mt-1 italic">Ranking methods are highly susceptible to the cognitive burden they place on respondents.</p>
+                </div>
+                
+                <div class="max-w-3xl mx-auto space-y-10">
+                    
+                    <div class="bg-warning rounded-lg p-6 flex items-start border-l-4 border-warning-border shadow-sm fade-element">
+                        <span class="text-3xl mr-4 text-warning-border mt-1">🧠</span>
+                        <div>
+                            <h3 class="font-bold text-warning-border text-lg mb-1">1. Respondent Fatigue & Cognitive Burden</h3>
+                            <p class="text-sm leading-relaxed mb-2"><strong class="font-semibold text-primary">In Simple Rank Order:</strong> The task of ranking a long list becomes exponentially harder. While ranking 4 or 5 items is easy, ranking 10 or 20 items creates significant cognitive load (decision fatigue). <br/><span class="text-muted text-xs">Consequence:</span> Respondents adopt time-saving shortcuts. They don't meticulously rank all items. Instead, they pick their "Top 3" and "Bottom 3," and then <strong class="font-semibold text-muted">randomly "dump" the 14 items in the middle</strong>. The resulting data is only reliable at the extremes, with the middle ranks being essentially "noise."</p>
+                            <p class="text-sm leading-relaxed"><strong class="font-semibold text-primary">In Paired Comparison:</strong> This method has its own fatigue problem. While each judgment is simple, the number of pairs [n(n-1)/2] explodes (20 items = 190 pairs!). This leads to "sheer tedium" and response-set bias, where a fatigued respondent simply clicks one side to finish.</p>
+                        </div>
+                    </div>
+                     
+                     <div class="bg-warning rounded-lg p-6 flex items-start border-l-4 border-warning-border shadow-sm fade-element">
+                        <span class="text-3xl mr-4 text-warning-border mt-1">⏱️</span>
+                        <div>
+                            <h3 class="font-bold text-warning-border text-lg mb-1">2. Time and Difficulty</h3>
+                            <p class="text-sm leading-relaxed mb-2">The time and perceived difficulty increase with the number of items. This difficulty is also affected by <strong class="font-semibold text-primary">conceptual closeness</strong>.</p>
+                            <p class="text-xs leading-relaxed text-muted"><span class="font-semibold">Example:</span> Ranking 15 <span class="font-semibold">animals</span> (Dog, Cat, Snake) is fast (gut feeling). Ranking 15 <span class="font-semibold">wireless phone plans</span> is slow and high-effort, requiring careful reading of fine print (data limits, pricing). This high difficulty increases random error and drops in data quality.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-warning rounded-lg p-6 flex items-start border-l-4 border-warning-border shadow-sm fade-element">
+                        <span class="text-3xl mr-4 text-warning-border mt-1">🔄</span>
+                        <div>
+                            <h3 class="font-bold text-warning-border text-lg mb-1">3. Order & Context Effects</h3>
+                            <p class="text-sm leading-relaxed mb-2"><strong class="font-semibold text-primary">Primacy/Recency Effects:</strong> In a long list, items at the <strong class="font-semibold text-primary">beginning</strong> (primacy) and <strong class="font-semibold text-primary">end</strong> (recency) are remembered better. Items in the "muddled middle" are often forgotten and ranked less accurately. Researchers must randomize the order of items for each respondent to balance this out.</p>
+                            <p class="text-sm leading-relaxed mb-2"><strong class="font-semibold text-primary">The Decoy Effect:</strong> The presence of an "irrelevant" third option (C) can change the relative ranking of A and B. <strong class="text-muted">Example:</strong> When choosing between A (High-Quality, Expensive) and B (Good-Quality, Cheap), you might pick B (value). But add a "decoy" C (Medium-Quality, Very Expensive), and suddenly A looks like a much better deal, so you rank A>B. This shows preferences aren't stable but are constructed based on context.</p> 
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Smooth Gradient Divider -->
+             <div class="my-20 md:my-24 fade-element"> 
+                 <div class="h-1 w-full bg-gradient-to-r from-transparent via-[#E1B88A]/30 to-transparent blur-sm"></div> 
+             </div>
+
+            <!-- Conclusion Section -->
+            <section id="ranking-conclusion" class="mb-16 md:mb-20 text-center fade-element"> 
+                <h2 class="text-3xl font-bold gradient-text mb-6 font-serif">Conclusion: The Practicality vs. Precision Trade-Off <span class="text-4xl ml-2">🎯</span></h2>
+                <div class="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow-lg relative">
+                     <span class="absolute top-4 right-4 text-4xl opacity-10">💡</span>
+                    <p class="text-lg leading-relaxed mb-6">
+                         Ranking methods are an indispensable tool for quantifying subjective preferences. They shine by forcing trade-offs, revealing priorities in a way simple rating scales cannot. This is achieved either through direct rank-ordering (fast, simple, but gives "coarse" ordinal data) or indirect paired comparisons (burdensome, but gives "fine-grained" interval data).
+                    </p>
+                    <div class="mt-6 bg-light rounded-lg p-6 border-l-4 border-accent text-left"> 
+                        <blockquote class="italic text-base leading-relaxed">
+                            <p class="mb-4">However, their primary limitation is the cognitive burden on the respondent. As the number of items increases, fatigue, random errors, and order effects can contaminate the data. The researcher's main challenge is balancing the desire for granular data against the psychological limits of the person providing it.</p>
+                             <p>Modern adaptive algorithms, which learn preferences in real-time to show only the most informative pairs, are beginning to solve this "benefit-effort" problem, maximizing data quality while minimizing fatigue.</p>
+                        </blockquote>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Scroll Animation Logic
+        const fadeElements = document.querySelectorAll('.fade-element');
+        const observerOptions = { threshold: 0.1 }; 
+        const scrollObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              scrollObserver.unobserve(entry.target); 
+            }
+          });
+        }, observerOptions);
+        fadeElements.forEach(el => scrollObserver.observe(el));
+
+        // --- Drag-and-Drop Ranking Logic (with Touch Support) ---
+        const draggableList = document.getElementById('draggable-list');
+        let draggedItem = null;
+
+        if (draggableList) {
+            const draggables = draggableList.querySelectorAll('.draggable-item');
+
+            draggables.forEach(item => {
+                // Mouse Events
+                item.addEventListener('dragstart', dragStart);
+                item.addEventListener('dragend', dragEnd);
+                
+                // Touch Events
+                item.addEventListener('touchstart', dragStartTouch, { passive: false });
+                item.addEventListener('touchend', dragEndTouch);
+            });
+
+            draggableList.addEventListener('dragover', dragOver);
+            draggableList.addEventListener('drop', dragDrop); // `drop` is mouse-only, `dragend` handles cleanup
+            
+            draggableList.addEventListener('touchmove', dragOverTouch, { passive: false });
+        }
+        
+        function dragStart(e) {
+            draggedItem = this;
+            setTimeout(() => this.classList.add('dragging'), 0);
+        }
+        
+        function dragStartTouch(e) {
+             // e.preventDefault(); // This might be too aggressive, preventDefault on touchmove is key
+            draggedItem = e.target.closest('.draggable-item');
+            if (draggedItem) {
+                setTimeout(() => draggedItem.classList.add('dragging'), 0);
+            }
+        }
+
+        function dragEnd() {
+             if(draggedItem) {
+                setTimeout(() => { 
+                    if(draggedItem) draggedItem.classList.remove('dragging');
+                    draggedItem = null;
+                    updateRanks(); 
+                }, 0);
+             }
+        }
+
+        function dragEndTouch() {
+            if(draggedItem) {
+                 setTimeout(() => {
+                    if(draggedItem) draggedItem.classList.remove('dragging');
+                    draggedItem = null;
+                    updateRanks(); 
+                 }, 0);
+            }
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(draggableList, e.clientY);
+            if (draggedItem) { 
+                if (afterElement == null) {
+                    draggableList.appendChild(draggedItem);
+                } else {
+                    draggableList.insertBefore(draggedItem, afterElement);
+                }
+            }
+        }
+        
+        function dragOverTouch(e) {
+            e.preventDefault(); // Prevent screen scrolling
+            const y = e.touches[0].clientY;
+            const afterElement = getDragAfterElement(draggableList, y);
+             if (draggedItem) { 
+                if (afterElement == null) {
+                    draggableList.appendChild(draggedItem);
+                } else {
+                    draggableList.insertBefore(draggedItem, afterElement);
+                }
+            }
+        }
+        
+        function dragDrop(e) {
+             e.preventDefault();
+             // Cleanup and rank update is handled by 'dragend'
+        }
+
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.draggable-item:not(.dragging)')];
+
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // --- Paired Comparison (PC) Logic ---
+        const pcForm = document.getElementById('pc-form');
+        const pcError = document.getElementById('pc-error');
+        const pcResultsTableBody = document.querySelector('#pc-results-table tbody');
+        const pcInterpretationEl = document.getElementById('pc-interpretation');
+        const pcStimuli = ['Camera', 'Battery', 'Display', 'Speed']; // Simplified stimuli names
+        const totalPairs = pcStimuli.length * (pcStimuli.length - 1) / 2; // = 6
+
+        // --- Combined Results Panel Logic ---
+        const rankingButton = document.getElementById('ranking-results-button');
+        const rankingPanel = document.getElementById('ranking-results-panel');
+        const rankingTableBody = document.querySelector('#ranking-results-table tbody');
+        const rankingInterpretation = document.getElementById('ranking-interpretation');
+
+        // Live update listeners
+        if (draggableList) {
+            // 'drop' and 'dragend' already call updateRanks
+        }
+        if (pcForm) {
+            pcForm.addEventListener('change', () => {
+                 if (rankingPanel.classList.contains('visible')) {
+                    showAllResults(false);
+                 }
+            });
+        }
+        
+        function updateRanks() {
+            if (!draggableList) return;
+            const items = draggableList.querySelectorAll('.draggable-item');
+            items.forEach((item, index) => {
+                const rankNumber = item.querySelector('.rank-number');
+                if (rankNumber) {
+                    rankNumber.textContent = index + 1;
+                }
+            });
+             // If results panel is open, live-update it
+             if(rankingPanel && rankingPanel.classList.contains('visible')) {
+                 showAllResults(false);
+             }
+        }
+
+        // Button click listener
+        if (rankingButton && rankingPanel) {
+             rankingButton.addEventListener('click', () => {
+                 if (rankingPanel.classList.contains('visible')) {
+                     rankingPanel.classList.remove('visible');
+                     rankingButton.textContent = 'Show Results';
+                     pcError.classList.add('hidden'); // Hide error on close
+                 } else {
+                    showAllResults(true); // Toggle on click
+                 }
+             });
+        }
+        
+        // Main function to show results for BOTH scales
+        function showAllResults(toggle = true) {
+             // 1. Get Ranking Data
+             const rankingItems = draggableList.querySelectorAll('.draggable-item');
+             
+             // 2. Get Paired Comparison Data
+             const pcData = calculatePCData();
+
+             // 3. Check for errors (only for PC, as ranking is always "complete")
+             if (pcData.answeredCount < totalPairs) {
+                 pcError.classList.remove('hidden');
+                 if (toggle) { // Only hide panel if it was a button click
+                    rankingPanel.classList.remove('visible');
+                    rankingButton.textContent = 'Show Results';
+                 }
+                 return; // Stop if PC is incomplete
+             }
+             
+             pcError.classList.add('hidden'); // Hide error if all good
+
+             // 4. Populate Simple Ranking Results
+             rankingTableBody.innerHTML = ''; // Clear previous
+             rankingItems.forEach((item, index) => {
+                 const rank = index + 1;
+                 const label = item.dataset.label || item.querySelector('.rank-label').textContent;
+                 const row = rankingTableBody.insertRow();
+                 row.innerHTML = `
+                     <td>${rank}</td>
+                     <td class="text-left pl-4">${label}</td>
+                 `;
+             });
+             rankingInterpretation.innerHTML = `
+                 This shows your <strong class="font-semibold text-primary">ordinal</strong> preference (1st, 2nd, 3rd) but not the <strong class="font-semibold text-primary">magnitude</strong> or 'distance' between ranks. You might love your #1 choice and merely tolerate #2, but ranking treats this the same.
+             `;
+             
+             // 5. Populate Paired Comparison Results
+             pcResultsTableBody.innerHTML = ''; // Clear previous
+             pcData.results.forEach((result, index) => {
+                 const rank = index + 1;
+                 const row = pcResultsTableBody.insertRow();
+                 let stimulusName = `Icon ${result.stimulus}`;
+                 if (result.stimulus === 'Camera') stimulusName = '📷 Camera Quality';
+                 else if (result.stimulus === 'Battery') stimulusName = '🔋 Battery Life';
+                 else if (result.stimulus === 'Display') stimulusName = '📱 Display';
+                 else if (result.stimulus === 'Speed') stimulusName = '⚡ Performance Speed';
+
+                 row.innerHTML = `
+                     <td>${rank}</td>
+                     <td class="text-left pl-4">${stimulusName}</td>
+                     <td>${result.wins}</td>
+                     <td>${result.scaleValue}%</td>
+                 `;
+             });
+             
+             let pcInterpText = `Based on your choices, the ranking is: <strong class="font-semibold text-primary">${pcData.results.map(r => r.stimulus).join(' > ')}</strong>. `;
+             if (pcData.results.length > 1 && pcData.results[0].wins > pcData.results[1].wins) {
+                  pcInterpText += `The "Win Rate" shows <strong class="font-semibold text-primary">${pcData.results[0].stimulus}</strong> is the clear preferred feature. This score suggests the *magnitude* of preference, not just the order.`;
+             }
+             pcInterpretationEl.innerHTML = pcInterpText;
+
+             // 6. Show Panel
+             rankingPanel.classList.add('visible');
+             if(toggle) {
+                rankingButton.textContent = 'Hide Results';
+             }
+        }
+        
+        // Helper function to calculate PC data
+        function calculatePCData() {
+             const formData = new FormData(pcForm);
+             const wins = {};
+             pcStimuli.forEach(s => wins[s] = 0);
+             let answeredCount = 0;
+             
+             for (let i = 1; i <= totalPairs; i++) {
+                 const pairName = `pair${i}`;
+                 if (formData.has(pairName)) {
+                     const winner = formData.get(pairName);
+                     if (wins[winner] !== undefined) {
+                          wins[winner]++;
+                     }
+                     answeredCount++;
+                 }
+             }
+
+             const results = pcStimuli.map(s => ({
+                 stimulus: s,
+                 wins: wins[s],
+                 scaleValue: ((wins[s] / (pcStimuli.length - 1)) * 100).toFixed(1) 
+             }));
+
+             results.sort((a, b) => b.wins - a.wins);
+             
+             return { results, answeredCount };
+        }
+
+        // Initialize ranks on load
+        document.addEventListener('DOMContentLoaded', updateRanks);
+
+    </script>
+    
+
+</body>
+</html>
+
